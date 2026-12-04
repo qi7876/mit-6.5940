@@ -1,0 +1,32 @@
+[project]
+name = "mit-6-5940"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "accelerate==1.11.0",
+    "huggingface-hub==0.36.2",
+    "ipykernel>=7.4.0",
+    "ipywidgets>=8.1.9",
+    "jupyterlab>=4.6.7",
+    "matplotlib>=3.11.2",
+    "pandas>=3.1.2",
+    "tokenizers==0.22.2",
+    "torch==2.8.0",
+    "torchprofile>=0.1.0",
+    "torchvision>=0.23.0",
+    "tqdm>=4.70.1",
+    "transformers==4.57.6",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+url = "https://mirrors.cloud.tencent.com/pypi/simple"
+default = true
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
