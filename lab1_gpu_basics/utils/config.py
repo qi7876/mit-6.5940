@@ -1,6 +1,7 @@
 """
 Model and GPU configurations for the Efficient AI Lab.
 """
+
 from transformers import Gemma3TextConfig
 
 # ---------------------------------------------------------------------------
@@ -11,6 +12,7 @@ from transformers import Gemma3TextConfig
 # `rope_local_base_freq`). This is a no-op on newer transformers versions.
 # ---------------------------------------------------------------------------
 if not hasattr(Gemma3TextConfig, "convert_rope_params_to_dict"):
+
     def _convert_rope_params_to_dict(
         self,
         _kwargs=None,
@@ -21,7 +23,10 @@ if not hasattr(Gemma3TextConfig, "convert_rope_params_to_dict"):
     ):
         rope_parameters = {
             "full_attention": {"rope_type": "default", "rope_theta": rope_theta},
-            "sliding_attention": {"rope_type": "default", "rope_theta": rope_local_base_freq},
+            "sliding_attention": {
+                "rope_type": "default",
+                "rope_theta": rope_local_base_freq,
+            },
         }
         if rope_scaling is not None:
             rope_parameters["full_attention"].update(rope_scaling)
@@ -48,7 +53,9 @@ if not hasattr(_tf_generic, "maybe_autocast"):
         if device_type == "meta":
             return _nullcontext()
         if _torch.is_autocast_enabled(device_type) or enabled:
-            return _torch.autocast(device_type, dtype=dtype, enabled=enabled, cache_enabled=cache_enabled)
+            return _torch.autocast(
+                device_type, dtype=dtype, enabled=enabled, cache_enabled=cache_enabled
+            )
         return _nullcontext()
 
     _tf_generic.maybe_autocast = _maybe_autocast
@@ -85,7 +92,7 @@ GEMMA3_270M_CONFIG = Gemma3TextConfig(
         "sliding_attention",
         "sliding_attention",
         "sliding_attention",
-        "full_attention"
+        "full_attention",
     ],
     max_position_embeddings=32768,
     model_type="gemma3_text",
@@ -100,7 +107,7 @@ GEMMA3_270M_CONFIG = Gemma3TextConfig(
     transformers_version="4.55.0.dev0",
     use_bidirectional_attention=False,
     use_cache=True,
-    vocab_size=262144
+    vocab_size=262144,
 )
 
 rope_parameters = {
@@ -110,7 +117,9 @@ rope_parameters = {
 }
 GEMMA3_270M_CONFIG.convert_rope_params_to_dict(None, **rope_parameters)
 if GEMMA3_270M_CONFIG._attn_implementation is None:
-    GEMMA3_270M_CONFIG._attn_implementation = "sdpa"  # Use scaled_dot_product_attention by default
+    GEMMA3_270M_CONFIG._attn_implementation = (
+        "sdpa"  # Use scaled_dot_product_attention by default
+    )
 
 
 GEMMA3_PESUDO_CONFIG = Gemma3TextConfig(
@@ -142,11 +151,13 @@ GEMMA3_PESUDO_CONFIG = Gemma3TextConfig(
     torch_dtype="bfloat16",
     transformers_version="4.50.0.dev0",
     use_cache=True,
-    vocab_size=262144
+    vocab_size=262144,
 )
 GEMMA3_PESUDO_CONFIG.convert_rope_params_to_dict(None, **rope_parameters)
 if GEMMA3_PESUDO_CONFIG._attn_implementation is None:
-    GEMMA3_PESUDO_CONFIG._attn_implementation = "sdpa"  # Use scaled_dot_product_attention by default
+    GEMMA3_PESUDO_CONFIG._attn_implementation = (
+        "sdpa"  # Use scaled_dot_product_attention by default
+    )
 
 
 # GPU Specifications
@@ -232,7 +243,17 @@ GPU_SPECS = {
         "sram_kb": 128,
         "num_sms": 128,
     },
+    "3090": {
+        "fp16_tflops": 71,  # with sparsity: 330
+        "bf16_tflops": 71,
+        "fp32_tflops": 35.58,
+        "memory_bandwidth_tb_s": 0.936,
+        "memory_gb": 24,
+        "sram_kb": 128,
+        "num_sms": 82,
+    },
 }
+
 
 def get_ridge_point(gpu_name: str, dtype: str = "fp16") -> float:
     """
