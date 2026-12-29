@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "accelerate==1.11.0",
+    "datasets>=5.0.1",
     "flash-attn",
     "huggingface-hub==0.36.2",
     "ipykernel>=7.4.0",
@@ -34,4 +35,4 @@ url = "https://download.pytorch.org/whl/cu128"
 explicit = true
 
 [tool.pyrefly]
-search-path = ["./lab1_gpu_basics"]
+search-path = ["./lab2_pruning"]

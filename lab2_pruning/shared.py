@@ -46,8 +46,8 @@ class LMDataset(Dataset):
     def __len__(self):
         return (self.total_tokens - 1) // self.seq_len
 
-    def __getitem__(self, idx):
-        begin = idx * self.seq_len
+    def __getitem__(self, index):
+        begin = index * self.seq_len
         end = begin + self.seq_len
         input_ids = self.inputs[:, begin:end].squeeze(0)
         target_ids = input_ids.clone()
